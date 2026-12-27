@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Level Up">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Level Up</title>
+<style>
+body{margin:0;background:#0f1115;color:#eee;font:17px -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px 110px}
+h1{margin:0 0 4px;font-size:28px}h2{font-size:19px;margin:22px 0 8px}small{color:#9aa}
+.i{display:flex;gap:12px;align-items:center;background:#1b1f27;padding:13px;border-radius:12px;margin:8px 0}
+.i span{flex:1}input[type=checkbox]{width:24px;height:24px;accent-color:#4ade80}
+button{background:#272d38;color:#eee;border:0;border-radius:10px;padding:10px 12px;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#161a21;padding:8px 4px calc(env(safe-area-inset-bottom) + 8px)}
+nav button{flex:1;background:none;font-size:14px}nav .on{color:#4ade80;font-weight:700}
+.tip{background:#1b1f27;padding:13px;border-radius:12px;margin:8px 0;line-height:1.45}
+</style></head><body><div id="app"></div><nav id="nav"></nav>
+<script>
+const key='levelup';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let S={start:iso(new Date()),done:{},busy:{},extra:{daily:[],weekly:[]}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(key))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}};save();
+const daily=['Sleep 8+ hours','Brush teeth (morning)','Brush teeth (night)','Wash face morning and night','Drink water through the day','Eat 3 real meals with protein','Fruit or vegetables','Walk or move 30 min'];
+const weekly=['Showered at least 5 days','Did my gym sessions','Revised every main subject','Did 1 timed bac exercise or past exam','Changed pillowcase and towels','Cleaned my room','Nails and grooming'];
+// Sunday first
+const study=[['Weekly review: your weakest subject'],['Math','Philosophy'],['Physics','English'],['Math','Engineering sciences'],['Physics','Arabic / other subjects'],['Math','English'],['Engineering sciences','Past exam practice']];
+const push=['Bench press 3x8-10','Incline dumbbell press 3x10','Shoulder press 3x10','Lateral raises 3x12-15','Triceps pushdown 3x12'];
+const pull=['Lat pulldown 3x8-10','Seated row 3x10','Face pulls 3x15','Dumbbell curls 3x10','Hammer curls 3x12'];
+const legs=['Leg press or goblet squat 3x10','Romanian deadlift 3x10','Leg curl 3x12','Calf raises 3x15','Plank 3x30 sec'];
+const gym=[['Rest',[]],['Push',push],['Pull',pull],['Legs',legs],['Rest',[]],['Push',push],['Pull + Legs',[...pull.slice(0,3),...legs.slice(0,3)]]];
+const tips={
+'Body':['Lose weight slowly. No crash diets, no skipping meals, no fat burners. You are still growing.','Swap soda and juice for water. Cut down fried food and sweets, do not ban them.','Put protein (eggs, chicken, fish, lentils, yogurt) and vegetables on your plate.','Lift with good form before adding weight. Ask a coach to check you.','If you want a weight goal, ask a doctor first.'],
+'Hair':['Shampoo 2-4 times a week, conditioner after. Curly or dry hair: less shampoo, more conditioner.','Get a haircut every 3-5 weeks. Ask the barber what suits your face and hair type.','Styling: matte clay for short straight hair, curl cream for curly hair.'],
+'Skin & style':['Gentle cleanser, light moisturizer, SPF 30+ in the morning.','Do not squeeze pimples. See a dermatologist if acne is bad.','Clothes that fit, clean shoes, stand tall.','Skip extreme looksmaxxing stuff (hitting your face, pills, hormones). It can cause real damage.']};
+const names=['Today','Study','Gym','Glow up','Week'];let tab=0;
+const now=()=>new Date();
+const dayNo=()=>Math.round((new Date(iso(now()))-new Date(S.start))/864e5);
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function item(scope,name,extra){const k=scope+'|'+name;
+return `<label class="i"><input type="checkbox" data-k="${esc(k)}" ${S.done[k]?'checked':''}><span>${esc(name)}</span>${extra||''}</label>`}
+function custom(type,scope){return S.extra[type].map((n,i)=>item(scope,n,`<button data-del="${type}|${i}">✕</button>`)).join('')+`<button data-add="${type}">+ Add my own</button>`}
+function render(){
+const d=iso(now()),w=now().getDay(),n=dayNo(),wk='W'+Math.floor(n/7),day=n%7+1;
+let h=`<h1>${names[tab]}</h1><small>${now().toDateString()} · Week ${Math.floor(n/7)+1}, day ${day}/7</small>`;
+if(tab==0)h+='<h2>Daily checklist</h2>'+daily.map(x=>item(d,x)).join('')+custom('daily',d);
+if(tab==1){const b=S.busy[d];h+=`<h2>Today's revision</h2><button id="busy">${b?'Busy day: ON':'I am busy today'}</button>`+
+(b?[study[w][0]+' (20 min light review)']:study[w].map(x=>x+(w==0?' (1 h)':' (1 h: 50 min work, 10 break)'))).map(x=>item(d,x)).join('')}
+if(tab==2){const[g,l]=gym[w];h+=`<h2>${g} day</h2>`+(l.length?['Warm up 8 min',...l,'Shower after'].map(x=>item(d,x)).join(''):'<div class="tip">Rest day. Walk and stretch.</div>')}
+if(tab==3)for(const t in tips)h+=`<h2>${t}</h2>`+tips[t].map(x=>`<div class="tip">${x}</div>`).join('');
+if(tab==4){h+='<h2>Daily checklist, this week</h2>';
+for(let i=0;i<7;i++){const x=new Date(S.start+'T12:00');x.setDate(x.getDate()+n-n%7+i);const k=iso(x);
+const c=[...daily,...S.extra.daily].filter(t=>S.done[k+'|'+t]).length;
+h+=`<div class="i"><span>Day ${i+1}</span>${i<day?c+'/'+(daily.length+S.extra.daily.length):'-'}</div>`}
+h+='<h2>Weekly checklist</h2>'+(day==7?'':`<div class="tip">Check these off any time. Final check in ${7-day} day(s).</div>`)+weekly.map(x=>item(wk,x)).join('')+custom('weekly',wk)}
+document.getElementById('app').innerHTML=h;
+document.getElementById('nav').innerHTML=names.map((x,i)=>`<button data-tab="${i}" class="${i==tab?'on':''}">${x}</button>`).join('')}
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){S.done[k]=e.target.checked;save()}});
+document.addEventListener('click',e=>{const t=e.target,a=t.dataset;
+if(a.tab){tab=+a.tab;render();scrollTo(0,0)}
+else if(t.id=='busy'){const d=iso(now());S.busy[d]=!S.busy[d];save();render()}
+else if(a.add){const v=(prompt('New item')||'').trim();if(v){S.extra[a.add].push(v);save();render()}}
+else if(a.del){e.preventDefault();const[type,i]=a.del.split('|');S.extra[type].splice(i,1);save();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
