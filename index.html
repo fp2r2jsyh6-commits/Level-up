@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Level Up">
+<title>Level Up</title>
+<style>
+:root{--a:#e8590c;--t:#1f1d1a;--m:#7c766e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f7f4ef;color:var(--t);font:16px -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 18px 120px}
+small{color:var(--m);font-size:14px}h1{margin:2px 0 16px;font-size:32px;letter-spacing:-.5px}h2{font-size:18px;margin:26px 0 8px}
+.card{background:#fff;border-radius:18px;padding:4px 16px;box-shadow:0 2px 10px #0000000d}.pad{padding:16px;line-height:1.5}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #eee9e2}.row:last-child{border:0}.row span{flex:1}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid #cfc8bd;border-radius:50%;display:grid;place-content:center;transition:.2s}
+input:checked{background:var(--a);border-color:var(--a)!important;animation:pop .3s}input:checked:after{content:'✓';color:#fff;font-weight:700}
+input:checked+span{color:#aaa39a;text-decoration:line-through}
+.hero{display:flex;justify-content:space-between;align-items:center;background:var(--a);color:#fff;border-radius:22px;padding:20px}
+.hero b{font-size:44px;display:block;line-height:1}.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center}
+.ring i{width:66px;height:66px;border-radius:50%;background:var(--a);display:grid;place-items:center;font-style:normal;font-weight:700}
+.week{display:flex;justify-content:space-between;margin-top:14px}.week div{text-align:center;font-size:12px;color:var(--m)}
+.week i{display:block;width:36px;height:36px;line-height:36px;border-radius:50%;background:#fff;margin-bottom:4px;font-style:normal;color:var(--t)}
+.week .full i{background:var(--a);color:#fff}.week .now i{outline:2px solid var(--a)}
+button{border:0;border-radius:14px;padding:12px 16px;font:600 15px -apple-system,sans-serif;background:#ece7df;color:var(--t);transition:transform .1s}
+button:active{transform:scale(.95)}.main{background:var(--t);color:#fff;width:100%;margin-top:12px}.x{background:none;color:#bbb;padding:4px}
+.add{margin-top:10px}.two{display:flex;gap:10px}.two label{flex:1;font-size:13px;color:var(--m)}
+.two input{width:100%;border:1px solid #ddd6cb;border-radius:12px;padding:12px;font-size:18px;margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fffffff2;border-top:1px solid #e8e2d9;padding:8px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;background:none;padding:4px;color:#9b948a;font-size:11px}nav svg{display:block;margin:0 auto 3px}nav .on{color:var(--a)}
+.go>*{animation:up .4s both}
+#toast{position:fixed;left:18px;right:18px;top:calc(env(safe-area-inset-top) + 10px);background:var(--t);color:#fff;padding:16px;border-radius:16px;text-align:center;animation:up .4s}
+.c{position:fixed;top:-12px;width:8px;height:12px;animation:fall 1.8s ease-in forwards;pointer-events:none}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{50%{transform:scale(1.3)}}@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+.move{display:block;margin:0 auto;fill:none;stroke:var(--t);stroke-width:6;stroke-linecap:round}
+.tuck{animation:tuck 5s ease-in-out infinite}.lean{animation:lean 5s ease-in-out infinite;transform-origin:60px 140px}
+@keyframes tuck{0%,100%{transform:translateX(12px)}40%,75%{transform:none}}@keyframes lean{0%,100%{transform:rotate(12deg)}40%,80%{transform:none}}
+</style></head><body><div id="app"></div><nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=(s,i=0)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+i);return d};
+let S={start:iso(new Date()),done:{},busy:{},extra:{daily:[],weekly:[]},body:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('levelup'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('levelup',JSON.stringify(S))}catch(e){}};
+const daily=['Sleep 8+ hours','Brush teeth (morning)','Brush teeth (night)','Wash face morning and night','Drink water through the day','Eat 3 real meals with protein','Fruit or vegetables','Walk or move 30 min'];
+const weekly=['Showered at least 5 days','Did my gym sessions','Revised every main subject','Did 1 past bac exam exercise','Changed pillowcase and towels','Cleaned my room','Nails and grooming'];
+const study=[['Weak subject review'],['Math','Philosophy'],['Physics','English'],['Math','Engineering sciences'],['Physics','Arabic / other'],['Math','English'],['Engineering sciences','Past exam practice']];
+const push=['Bench press 3x8-10','Incline dumbbell press 3x10','Shoulder press 3x10','Lateral raises 3x12','Triceps pushdown 3x12'];
+const pull=['Lat pulldown 3x8-10','Seated row 3x10','Face pulls 3x15','Dumbbell curls 3x10','Hammer curls 3x12'];
+const legs=['Leg press 3x10','Romanian deadlift 3x10','Leg curl 3x12','Calf raises 3x15','Plank 3x30 sec'];
+const gym=[['Rest',[]],['Push',push],['Pull',pull],['Legs',legs],['Rest',[]],['Push',push],['Pull and legs',[...pull.slice(0,3),...legs.slice(0,3)]]];
+const tips=[['Food','Regular meals with protein and vegetables. Water instead of soda. No skipping meals, no crash diets.'],['Hair','Shampoo 2-4 times a week, then conditioner. Haircut every 3-5 weeks. Matte clay for straight hair, curl cream for curls.'],['Skin','Gentle cleanser, light moisturizer, SPF 30+ in the morning. Do not squeeze pimples.'],['Style','Clothes that fit, clean shoes, good posture.'],['Too tired to revise?','Do 10 minutes on one easy exercise. Still tired? Stop and sleep.'],['Remembering lessons','Close the book, write what you remember, check it, and test yourself again in 2 days.'],['Pain at the gym','Sharp pain, swelling or joint pain: stop and get it checked.'],['Stay safe','Skip face hitting, pills and hormones. They can do real damage.']];
+const moves=[['Chin tucks','Pull your chin straight back (not down), hold 5 seconds. 10 times.','<path d="M60 70v60"/><g class="tuck"><circle cx="60" cy="40" r="22"/><path d="M82 40l8 5-8 5"/></g>'],
+['Wall posture','Head, shoulders and hips gently against the wall. Breathe for 1 minute.','<path d="M38 5v140" stroke="#cfc8bd"/><g class="lean"><circle cx="60" cy="30" r="16"/><path d="M52 48v50l8 42"/></g>']];
+const posture=d=>'<h2>Posture moves</h2>'+moves.map(m=>`<div class="card pad"><svg class="move" viewBox="0 0 120 150" width="120">${m[2]}</svg>${list(row(d,m[0]))}<small>${m[1]}</small></div><br>`).join('');
+const icon=['M3 11l9-8 9 8v10H3z','M4 4h7v16H4zM13 4h7v16h-7z','M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10','M3 17l6-6 4 4 8-9','M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z'];
+const names=['Today','Study','Gym','Progress','Care'];let tab=0,last=-1;
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const all=()=>[...daily,...S.extra.daily];
+const count=k=>all().filter(t=>S.done[k+'|'+t]).length;
+const active=k=>Object.keys(S.done).some(x=>S.done[x]&&x.startsWith(k+'|'));
+function streak(){const t=iso(new Date());let i=active(t)?0:-1,n=0;while(active(iso(at(t,i)))){n++;i--}return n}
+const dayNo=()=>Math.round((at(iso(new Date()))-at(S.start))/864e5);
+const row=(scope,n,del='')=>`<label class="row"><input type="checkbox" data-k="${esc(scope+'|'+n)}" ${S.done[scope+'|'+n]?'checked':''}><span>${esc(n)}</span>${del}</label>`;
+const list=r=>`<div class="card">${r}</div>`;
+const own=(type,scope)=>S.extra[type].map((n,i)=>row(scope,n,`<button class="x" data-del="${type}|${i}">✕</button>`)).join('');
+const plus=type=>`<button class="add" data-add="${type}">+ Add my own</button>`;
+function chart(){const b=S.body.slice(-12);if(!b.length)return '<div class="card pad">Save your first weight to start your graph.</div>';
+const w=b.map(x=>x.w),lo=Math.min(...w)-2,hi=Math.max(...w)+2;
+const p=b.map((x,i)=>[b.length<2?160:20+i*280/(b.length-1),140-(x.w-lo)/(hi-lo)*110]);
+return `<div class="card pad"><svg viewBox="0 0 320 170" width="100%"><polyline fill="none" stroke="#e8590c" stroke-width="3" stroke-linejoin="round" points="${p.join(' ')}"/>`+
+p.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#fff" stroke="#e8590c" stroke-width="3"/><text x="${q[0]}" y="${q[1]-12}" text-anchor="middle" font-size="11">${b[i].w}</text><text x="${q[0]}" y="164" text-anchor="middle" font-size="9" fill="#999">${b[i].d.slice(8)}/${b[i].d.slice(5,7)}</text>`).filter(()=>1).join('')+'</svg></div>'}
+function render(){
+const now=new Date(),d=iso(now),g=now.getDay(),n=dayNo(),wk='W'+Math.floor(n/7);
+const title=`<small>${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</small><h1>${names[tab]}</h1>`;let h='';
+if(tab==0){const p=Math.round(100*count(d)/all().length);
+h=`<div class="hero"><div><b>${streak()}</b>day streak</div><div class="ring" style="background:conic-gradient(#fff ${p}%,#ffffff40 0)"><i>${p}%</i></div></div><div class="week">`+
+[0,1,2,3,4,5,6].map(i=>{const x=at(S.start,n-n%7+i),k=iso(x);return `<div class="${count(k)==all().length?'full':''} ${k==d?'now':''}"><i>${x.getDate()}</i>${'SMTWTFS'[x.getDay()]}</div>`}).join('')+
+`</div><h2>Every day</h2>${list(daily.map(x=>row(d,x)).join('')+own('daily',d))}${plus('daily')}<h2>Week ${Math.floor(n/7)+1} check (day ${n%7+1} of 7)</h2>${list(weekly.map(x=>row(wk,x)).join('')+own('weekly',wk))}${plus('weekly')}`}
+if(tab==1){const b=S.busy[d];h=`<h2>Today's plan</h2>${list((b?[study[g][0]+', 20 min']:study[g].map(x=>x+', 50 min + 10 break')).map(x=>row(d,x)).join(''))}<button class="main" id="busy">${b?'Back to normal plan':'I am busy today'}</button>`}
+if(tab==2){const[t,l]=gym[g];h=`<h2>${t} day</h2>`+(l.length?list(['Warm up 8 min',...l,'Shower after'].map(x=>row(d,x)).join('')):'<div class="card pad">Rest day. Walk and stretch.</div>')}
+if(tab==3){const l=S.body[S.body.length-1],due=!l||(at(d)-at(l.d))/864e5>=7;
+h=`<div class="card pad"><b>${due?'Time for your weekly check-in':'Saved. Next check-in in '+(7-Math.round((at(d)-at(l.d))/864e5))+' days'}</b><p class="two"><label>Weight (kg)<input id="kg" inputmode="decimal" value="${l?l.w:''}"></label><label>Height (cm)<input id="cm" inputmode="decimal" value="${l?l.h:''}"></label></p><button class="main" id="log">Save</button></div><h2>Weight graph</h2>${chart()}<p><small>Weight moves up and down day to day. Look at the trend over weeks, and ask a doctor what goal fits you.</small></p>`}
+if(tab==4)h=posture(d)+tips.map(t=>`<h2>${t[0]}</h2><div class="card pad">${t[1]}</div>`).join('');
+const a=$('#app');a.innerHTML=title+`<div class="${tab!==last?'go':''}">${h}</div>`;last=tab;
+$('#nav').innerHTML=names.map((x,i)=>`<button data-tab="${i}" class="${i==tab?'on':''}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon[i]}"/></svg>${x}</button>`).join('')}
+function toast(m){const e=document.createElement('div');e.id='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)}
+function party(){for(let i=0;i<60;i++){const e=document.createElement('i');e.className='c';e.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360},80%,55%);animation-delay:${Math.random()*.4}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)}}
+function fresh(){const d=iso(new Date());if(S.seen===d)return;const n=dayNo();
+const nw=S.seen&&Math.floor(n/7)>Math.floor((at(S.seen)-at(S.start))/864e5/7);S.seen=d;save();
+toast(nw?'New week. Fresh checklist, and time to weigh in.':'New day. Your checklist is ready.')}
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const d=iso(new Date()),before=count(d);S.done[k]=e.target.checked;save();
+setTimeout(()=>{render();if(before<all().length&&count(d)==all().length){party();toast('Day complete. Nice work.')}},300)});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset;
+if(a.tab){tab=+a.tab;scrollTo(0,0)}
+else if(t.id=='busy'){const d=iso(new Date());S.busy[d]=!S.busy[d]}
+else if(a.add){const v=(prompt('New item')||'').trim();if(v)S.extra[a.add].push(v)}
+else if(a.del){e.preventDefault();const[type,i]=a.del.split('|');S.extra[type].splice(i,1)}
+else if(t.id=='log'){const num=s=>parseFloat($(s).value.replace(',','.')),w=num('#kg'),h=num('#cm');
+if(!(w>30&&w<250&&h>100&&h<230))return toast('Check your weight and height.');
+const d=iso(new Date());S.body=S.body.filter(x=>x.d!=d).concat({d,w,h});toast('Check-in saved.')}
+save();render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fresh();render()}});
+render();fresh();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
